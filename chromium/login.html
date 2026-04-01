@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Connexion</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      min-width: 320px;
+      padding: 16px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    input, button {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px;
+      box-sizing: border-box;
+    }
+
+    #error {
+      color: red;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="login-view" class="hidden">
+    <h2>Connexion</h2>
+
+    <form id="loginForm">
+      <input id="email" type="email" placeholder="Email" required />
+      <input id="password" type="password" placeholder="Mot de passe" required />
+      <button type="submit">Se connecter</button>
+    </form>
+
+    <p id="error"></p>
+  </div>
+
+  <div id="connected-view" class="hidden">
+    <h2>Connecté</h2>
+    <p>JWT présent dans chrome.storage.local.</p>
+    <button id="logoutBtn">Se déconnecter</button>
+  </div>
+
+  <script type="module" src="auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Mon extension CGV",
+  "version": "1.0.0",
+  "description": "Test minimal d'authentification JWT",
+  "permissions": ["storage","activeTab", "scripting","tabs"],
+  "host_permissions": [
+    "http://localhost:8080/*"
+  ],
+  "action": {
+    "default_popup": "login.html"
+  }
+}
