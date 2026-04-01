@@ -1,6 +1,6 @@
 import { Body, Controller, Post, Request, UseGuards } from '@nestjs/common';
-import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { AuthResponseDto, RegisterDto } from './auth.dto';
+import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { AuthResponseDto, LoginDto, RegisterDto } from './auth.dto';
 import { AuthService } from './auth.service';
 import { AuthenticatedUser } from './auth.types';
 import { LocalAuthGuard } from './local-auth.guard';
@@ -18,6 +18,7 @@ export class AuthController {
   }
 
   @ApiOperation({ summary: 'Se connecter' })
+  @ApiBody({ type: LoginDto })
   @ApiResponse({ status: 201, type: AuthResponseDto })
   @UseGuards(LocalAuthGuard)
   @Post('login')

@@ -12,4 +12,39 @@ model User {
   name      String?
   password  String
   createdAt DateTime @default(now())
+  reports   Report[] 
+}
+
+model Report {
+  id          Int       @id @default(autoincrement())
+  site        String
+  analyzed_at DateTime
+  global_score Int
+  rating      ERating
+  clauses     Clause[]
+  user        User      @relation(fields: [user_id], references: [id])
+  user_id     Int
+  created_at  DateTime  @default(now())
+}
+
+model Clause {
+  id           Int      @id @default(autoincrement())
+  type         String
+  content      String
+  severity     ESeverity
+  score_impact Int
+  report       Report   @relation(fields: [report_id], references: [id])
+  report_id    Int
+}
+
+enum ERating {
+  red
+  orange
+  green
+}
+
+enum ESeverity {
+  low
+  medium
+  high
 }

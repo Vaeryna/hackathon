@@ -1,58 +1,44 @@
-import {ValidationPipe} from '@nestjs/common';
-import {NestFactory} from '@nestjs/core';
-import {DocumentBuilder, SwaggerModule} from '@nestjs/swagger';
+import { ValidationPipe } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import * as bodyParser from 'body-parser';
 import 'dotenv/config';
-import {AppModule} from './app.module';
+import { AppModule } from './app.module';
 
 async function bootstrap() {
-    if (!process.env.JWT_SECRET) {
-        throw new Error('❌ JWT_SECRET is not defined. Check your .env file.');
-    }
+  if (!process.env.JWT_SECRET) {
+    throw new Error('❌ JWT_SECRET is not defined. Check your .env file.');
+  }
 
-    const app = await NestFactory.create(AppModule, {
-        bodyParser: false, // DÉSACTIVE le body parser par défaut
-    });
+  if (!process.env.ANTHROPIC_API_KEY) {
+    throw new Error(
+      '❌ ANTHROPIC_API_KEY is not defined. Check your .env file.',
+    );
+  }
 
-    // Enable CORS for frontend communication
-    app.enableCors({
-        origin: ['http://localhost:3000', 'chrome-extension://*'],
-        credentials: true,
-    });
+  const app = await NestFactory.create(AppModule);
 
-    // Middleware qui capture le stream brut et nettoie
-    app.use((req: any, res: any, next: any) => {
-        let data = '';
+  // Enable CORS for frontend communication
+  app.enableCors({
+    origin: ['http://localhost:3000', 'chrome-extension://*'],
+    credentials: true,
+  });
 
-        req.on('data', (chunk: Buffer) => {
-            data += chunk.toString('utf-8').replace(/[\x00-\x1F\x7F]/g, '');
-        });
+  app.use('/reports/text', bodyParser.text({ type: 'text/plain' }));
+  app.useGlobalPipes(new ValidationPipe());
 
-        req.on('end', () => {
-            try {
-                req.body = data ? JSON.parse(data) : {};
-                next();
-            } catch (err: any) {
-                res.status(400).json({error: 'Invalid JSON'});
-            }
-        });
-    });
+  const config = new DocumentBuilder()
+    .setTitle('API')
+    .setDescription("Documentation de l'API")
+    .setVersion('1.0')
+    .addBearerAuth()
+    .build();
 
-    app.useGlobalPipes(new ValidationPipe());
+  const document = SwaggerModule.createDocument(app, config, {
+    deepScanRoutes: true,
+  });
+  SwaggerModule.setup('api', app, document);
 
-    const config = new DocumentBuilder()
-        .setTitle('API')
-        .setDescription("Documentation de l'API")
-        .setVersion('1.0')
-        .addBearerAuth()
-        .build();
-
-    const document = SwaggerModule.createDocument(app, config, {
-        deepScanRoutes: true,
-    });
-    SwaggerModule.setup('api', app, document);
-
-
-    await app.listen(8080);
+  await app.listen(8080);
 }
-
 bootstrap();

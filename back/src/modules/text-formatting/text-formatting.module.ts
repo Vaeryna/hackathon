@@ -1,11 +1,9 @@
-import {Module} from '@nestjs/common';
-import {TextFormattingService} from './text-formatting.service';
-import {TextFormattingController} from './text-formatting.controller';
+import { Module } from '@nestjs/common';
+import { TextFormattingService } from './text-formatting.service';
 
 @Module({
-    controllers: [TextFormattingController],
-    providers: [TextFormattingService],
+  controllers: [],
+  providers: [TextFormattingService],
+  exports: [TextFormattingService],
 })
-export class TextFormattingModule {
-
-}
+export class TextFormattingModule {}
